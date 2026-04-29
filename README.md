@@ -1,0 +1,76 @@
+# AFSIM Red-Blue Planning Dataset Framework
+
+这个项目用于沉淀 AFSIM 红蓝对抗场景中的第一批样本数据。
+
+当前阶段的目标不是直接训练模型，而是先跑通一个最小闭环：
+
+1. 人工整理蓝方防御态势。
+2. 让模型根据蓝方态势生成红方攻击方案。
+3. 人工把红方方案实现为 AFSIM 脚本。
+4. 运行仿真并记录结果。
+5. 根据仿真结果评分和复盘。
+6. 将高质量样本积累为后续微调数据。
+
+## 目录结构
+
+```text
+.
+├── README.md
+├── docs/
+│   ├── blue_situation_template.md
+│   ├── red_plan_output_template.md
+│   └── scoring_template.md
+├── examples/
+│   ├── scenario_001_blue_situation.md
+│   └── scenario_001_red_plan.md
+├── prompts/
+│   └── blue_to_red_plan_prompt.md
+├── schemas/
+│   ├── blue_situation_v0.1.json
+│   └── red_plan_v0.1.json
+└── data/
+    ├── README.md
+    ├── raw/
+    └── processed/
+```
+
+## 推荐工作流
+
+第一阶段建议每个场景都按下面方式保存：
+
+```text
+蓝方态势卡 -> 红方方案 -> AFSIM执行脚本 -> 仿真结果 -> 评分复盘
+```
+
+其中 AFSIM 脚本可以先不纳入自动生成流程，短期由人工实现。项目重点是先把每次推演过程记录下来，形成可复用的数据。
+
+## 文件命名建议
+
+```text
+scenario_001_blue_situation.md
+scenario_001_red_plan.md
+scenario_001_sim_result.md
+scenario_001_review.md
+```
+
+如果后续一个蓝方态势对应多个红方方案，可以使用：
+
+```text
+scenario_001_plan_a.md
+scenario_001_plan_b.md
+scenario_001_plan_c.md
+```
+
+## 当前最重要的事情
+
+先完成 20 到 50 个完整样本，不急着微调模型。
+
+每个样本至少包含：
+
+- 蓝方态势描述
+- 红方可用资源和约束
+- 模型输出的红方方案
+- 人工实现后的仿真结果
+- 综合评分
+- 简短复盘
+

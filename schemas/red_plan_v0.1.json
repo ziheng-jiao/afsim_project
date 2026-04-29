@@ -1,0 +1,68 @@
+{
+  "schema_version": "0.1",
+  "plan": {
+    "id": "",
+    "scenario_id": "",
+    "name": "",
+    "goal": "",
+    "resource_consumption_level": ""
+  },
+  "concept": "",
+  "red_resource_usage": [
+    {
+      "unit": "",
+      "count": 0,
+      "task": "",
+      "target": "",
+      "estimated_risk": ""
+    }
+  ],
+  "target_priority": [
+    {
+      "priority": 1,
+      "blue_target": "",
+      "purpose": "",
+      "expected_impact": ""
+    }
+  ],
+  "timeline": [
+    {
+      "phase": "",
+      "time_or_trigger": "",
+      "red_action": "",
+      "expected_blue_reaction": "",
+      "next_condition": ""
+    }
+  ],
+  "route": {
+    "primary_direction": "",
+    "backup_direction": "",
+    "avoid_areas": [],
+    "key_waypoints": []
+  },
+  "weapon_assignment": [
+    {
+      "red_unit": "",
+      "weapon_or_capability": "",
+      "target": "",
+      "quantity": 0,
+      "condition": ""
+    }
+  ],
+  "expected_effects": {
+    "blue_sensor_effect": "",
+    "blue_air_defense_effect": "",
+    "blue_mobile_unit_effect": "",
+    "blue_key_goal_effect": "",
+    "red_loss_estimate": ""
+  },
+  "risks": [],
+  "contingencies": {
+    "if_detected_early": "",
+    "if_first_attack_fails": "",
+    "if_red_loss_exceeds_expectation": "",
+    "if_blue_key_unit_moves": ""
+  },
+  "implementation_notes": ""
+}
+

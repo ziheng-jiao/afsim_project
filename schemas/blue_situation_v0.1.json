@@ -1,0 +1,93 @@
+{
+  "schema_version": "0.1",
+  "scenario": {
+    "id": "",
+    "name": "",
+    "area": "",
+    "time": "",
+    "environment": "",
+    "blue_mission": ""
+  },
+  "blue_defense_goals": {
+    "primary": [],
+    "secondary": [],
+    "critical_nodes": [],
+    "most_important_assets": []
+  },
+  "blue_units": [
+    {
+      "id": "",
+      "type": "",
+      "count": 0,
+      "initial_position": "",
+      "mobile": false,
+      "role": ""
+    }
+  ],
+  "movement_rules": [
+    {
+      "unit_id": "",
+      "route": "",
+      "patrol_area": "",
+      "trigger_condition": ""
+    }
+  ],
+  "sensors": [
+    {
+      "unit_id": "",
+      "detects": [],
+      "range": "",
+      "blind_spots": "",
+      "shares_information": true
+    }
+  ],
+  "weapons": [
+    {
+      "unit_id": "",
+      "weapon": "",
+      "targets": [],
+      "effective_range": "",
+      "ammo_limit": "",
+      "engagement_rule": ""
+    }
+  ],
+  "command_and_control": {
+    "command_nodes": [],
+    "dependent_units": [],
+    "coordination": "",
+    "communication_vulnerability": "",
+    "impact_if_destroyed": ""
+  },
+  "blue_logic": {
+    "on_detect_red": "",
+    "on_attacked": "",
+    "protect_priority": [],
+    "attack_priority": [],
+    "backup_plan": ""
+  },
+  "initial_weakness_assessment": {
+    "weak_directions": [],
+    "key_dependencies": [],
+    "fire_coverage_gaps": [],
+    "sensor_blind_spots": [],
+    "slow_reaction_units": [],
+    "limited_resources": []
+  },
+  "red_known_conditions": {
+    "available_units": [],
+    "available_weapons": [],
+    "quantity_limits": [],
+    "time_limit": "",
+    "loss_limit": "",
+    "prohibited_targets": [],
+    "other_constraints": []
+  },
+  "mission_objectives": {
+    "primary": "",
+    "secondary": "",
+    "success_criteria": [],
+    "resource_goal": ""
+  },
+  "summary_for_model": ""
+}
+
