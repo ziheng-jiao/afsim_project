@@ -1,0 +1,7 @@
+# Local model API config may contain private endpoint or API key.
+config/model_api.json
+
+# Python local cache
+__pycache__/
+*.pyc
+

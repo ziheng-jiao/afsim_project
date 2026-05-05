@@ -25,6 +25,10 @@
 │   └── scenario_001_red_plan.md
 ├── prompts/
 │   └── blue_to_red_plan_prompt.md
+├── config/
+│   └── model_api.example.json
+├── scripts/
+│   └── generate_red_plan.py
 ├── schemas/
 │   ├── blue_situation_v0.1.json
 │   └── red_plan_v0.1.json
@@ -74,3 +78,70 @@ scenario_001_plan_c.md
 - 综合评分
 - 简短复盘
 
+## 本地模型调用框架
+
+当前项目按 OpenAI-compatible API 方式调用模型。推荐部署方式是：云端 GPU 机器运行 Qwen3-8B + vLLM，本地项目只保存数据、prompt 和调用脚本。
+
+### 配置文件的作用
+
+配置文件用于保存模型服务信息，例如：
+
+- 模型服务地址
+- 模型名称
+- API key
+- 输出长度和温度等生成参数
+
+这样做的好处是：换云服务器、换模型或调整生成参数时，不需要改脚本代码。
+
+真实配置文件建议命名为：
+
+```text
+config/model_api.json
+```
+
+这个文件已被 `.gitignore` 忽略，避免把私有地址或 API key 提交进仓库。
+
+第一次使用时，可以参考：
+
+```text
+config/model_api.example.json
+```
+
+### 生成第一条红方方案
+
+在云端 vLLM 服务启动后，先创建 `config/model_api.json`，内容类似：
+
+```json
+{
+  "base_url": "http://your-cloud-host:8000/v1",
+  "api_key": "EMPTY",
+  "model": "Qwen/Qwen3-8B",
+  "temperature": 0.2,
+  "max_tokens": 4096
+}
+```
+
+然后运行：
+
+```powershell
+python .\scripts\generate_red_plan.py
+```
+
+默认会读取：
+
+```text
+prompts/blue_to_red_plan_prompt.md
+examples/scenario_001_blue_situation.md
+```
+
+并将模型输出保存到：
+
+```text
+data/raw/scenario_001_red_plan_model.md
+```
+
+如果只是想检查脚本拼接的输入，不调用模型，可以运行：
+
+```powershell
+python .\scripts\generate_red_plan.py --config .\config\model_api.example.json --dry-run
+```

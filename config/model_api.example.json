@@ -1,0 +1,8 @@
+{
+  "base_url": "http://your-cloud-host:8000/v1",
+  "api_key": "EMPTY",
+  "model": "Qwen/Qwen3-8B",
+  "temperature": 0.2,
+  "max_tokens": 4096
+}
+
