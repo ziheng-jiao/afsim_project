@@ -1,27 +1,43 @@
 # 数据目录说明
 
-`data/raw` 用于保存原始人工记录。
+## raw
 
-建议内容包括：
+`data/raw` 保存每条样本的原始材料和评估记录。
 
-- 场景输入原始描述
-- 模型原始输出
-- 人工修改记录
-- AFSIM 原始仿真日志
+每条样本建议使用独立目录：
 
-`data/processed` 用于保存后续可训练的数据。
+```text
+data/raw/scenario_001/
+  input.md
+  red_plan_label.md
+  red_plan_model.md
+  review.md
+```
 
-建议每条训练样本至少包含：
+- `input.md`：场景输入卡。
+- `red_plan_label.md`：人工标准答案，用于 SFT 训练。
+- `red_plan_model.md`：模型 baseline 输出，用于对比。
+- `review.md`：模型输出评分记录。
+
+## processed
+
+`data/processed` 保存可直接用于训练的数据。
+
+当前采用 chat messages 格式：
 
 ```json
 {
   "scenario_id": "scenario_001",
-  "input": "蓝方目标、红方资源、红方已知信息、约束条件和任务目标",
-  "output": "红方方案",
-  "score": 85,
-  "result_summary": "仿真结果摘要",
-  "quality": "A"
+  "messages": [
+    {"role": "system", "content": "...prompt..."},
+    {"role": "user", "content": "...scenario input..."},
+    {"role": "assistant", "content": "...label..."}
+  ]
 }
 ```
 
-第一阶段不要急着生成训练集，先保证每个场景的记录完整。
+构建命令：
+
+```powershell
+python .\scripts\build_processed_sample.py scenario_001
+```

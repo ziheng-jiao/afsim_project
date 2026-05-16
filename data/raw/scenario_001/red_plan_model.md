@@ -1,7 +1,7 @@
 <!-- generated_by: scripts/generate_red_plan.py -->
 <!-- model: Qwen3-8B -->
 <!-- prompt: prompts\generate_red_plan_prompt.md -->
-<!-- input_card: examples\scenario_001_input.md -->
+<!-- input_card: data\raw\scenario_001\input.md -->
 
 # 红方方案
 

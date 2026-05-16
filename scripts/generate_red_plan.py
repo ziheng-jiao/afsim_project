@@ -18,8 +18,8 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = PROJECT_ROOT / "config" / "model_api.json"
 DEFAULT_PROMPT = PROJECT_ROOT / "prompts" / "generate_red_plan_prompt.md"
-DEFAULT_INPUT_CARD = PROJECT_ROOT / "examples" / "scenario_001_input.md"
-DEFAULT_OUTPUT = PROJECT_ROOT / "data" / "raw" / "scenario_001_red_plan_model.md"
+DEFAULT_INPUT_CARD = PROJECT_ROOT / "data" / "raw" / "scenario_001" / "input.md"
+DEFAULT_OUTPUT = PROJECT_ROOT / "data" / "raw" / "scenario_001" / "red_plan_model.md"
 
 
 def read_text(path: Path) -> str:

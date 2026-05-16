@@ -3,9 +3,9 @@
 ## 一、基本信息
 
 - 场景编号：scenario_001
-- 场景输入文件：examples/scenario_001_input.md
-- 模型输出文件：data/raw/scenario_001_red_plan_model.md
-- 人工标准答案文件：data/raw/scenario_001_red_plan_label.md
+- 场景输入文件：data/raw/scenario_001/input.md
+- 模型输出文件：data/raw/scenario_001/red_plan_model.md
+- 人工标准答案文件：data/raw/scenario_001/red_plan_label.md
 - 评分日期：2026-05-16
 
 ## 二、评分规则

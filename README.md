@@ -1,147 +1,139 @@
 # AFSIM Red-Blue Planning Dataset Framework
 
-这个项目用于沉淀 AFSIM 红蓝对抗场景中的第一批样本数据。
+这个项目用于沉淀 AFSIM 红蓝对抗场景中的训练样本和模型评估记录。
 
-当前阶段的目标不是直接训练模型，而是先跑通一个最小闭环：
+当前阶段的核心目标是先建立稳定的数据流程：
 
-1. 人工整理场景输入，包括蓝方目标、红方资源、红方已知信息和任务目标。
-2. 让模型根据场景输入生成红方攻击方案。
-3. 人工把红方方案实现为 AFSIM 脚本。
-4. 运行仿真并记录结果。
-5. 根据仿真结果评分和复盘。
-6. 将高质量样本积累为后续微调数据。
+```text
+自建 AFSIM 场景 -> 场景输入卡 -> 人工标准答案 label -> processed 训练样本
+```
+
+模型 baseline 输出和评分记录用于评估模型表现，不是生成训练样本的必要步骤。
 
 ## 目录结构
 
 ```text
 .
 ├── README.md
-├── docs/
+├── config/
+│   └── model_api.example.json
+├── templates/
 │   ├── scenario_input_template.md
 │   ├── red_plan_output_template.md
 │   └── scoring_template.md
-├── examples/
-│   └── scenario_001_input.md
 ├── prompts/
 │   └── generate_red_plan_prompt.md
-├── config/
-│   └── model_api.example.json
 ├── scripts/
-│   └── generate_red_plan.py
-├── schemas/
-│   ├── scenario_input_v0.1.json
-│   └── red_plan_v0.1.json
+│   ├── generate_red_plan.py
+│   └── build_processed_sample.py
 └── data/
     ├── README.md
     ├── raw/
+    │   └── scenario_001/
+    │       ├── input.md
+    │       ├── red_plan_label.md
+    │       ├── red_plan_model.md
+    │       └── review.md
     └── processed/
+        └── scenario_001.json
 ```
 
-## 推荐工作流
+## 数据流程
 
-第一阶段建议每个场景都按下面方式保存：
+训练数据线不需要云端模型：
 
 ```text
-场景输入卡 -> 红方方案 -> AFSIM执行脚本 -> 仿真结果 -> 评分复盘
+data/raw/scenario_XXX/input.md
+data/raw/scenario_XXX/red_plan_label.md
+-> scripts/build_processed_sample.py
+-> data/processed/scenario_XXX.json
 ```
 
-其中 AFSIM 脚本可以先不纳入自动生成流程，短期由人工实现。项目重点是先把每次推演过程记录下来，形成可复用的数据。
-
-## 文件命名建议
+模型 baseline 线需要云端模型 API：
 
 ```text
-scenario_001_input.md
-scenario_001_red_plan_model.md
-scenario_001_red_plan_label.md
-scenario_001_afsim_result.md
-scenario_001_review.md
+data/raw/scenario_XXX/input.md
+-> scripts/generate_red_plan.py
+-> data/raw/scenario_XXX/red_plan_model.md
+-> data/raw/scenario_XXX/review.md
 ```
 
-如果后续一个场景输入对应多个红方方案，可以使用：
+## 新增一条样本
+
+建议每条样本使用一个独立 raw 目录：
 
 ```text
-scenario_001_plan_a.md
-scenario_001_plan_b.md
-scenario_001_plan_c.md
+data/raw/scenario_002/
+  input.md
+  red_plan_label.md
+  red_plan_model.md
+  review.md
 ```
 
-## 当前最重要的事情
+其中训练必需文件是：
 
-先完成 20 到 50 个完整样本，不急着微调模型。
+```text
+input.md
+red_plan_label.md
+```
 
-每个样本至少包含：
+`red_plan_model.md` 和 `review.md` 用于 baseline 对比和模型评估。
 
-- 场景输入描述
-- 红方可用资源和约束
-- 模型输出的红方方案
-- 人工实现后的仿真结果
-- 综合评分
-- 简短复盘
+## 构建 processed 样本
 
-## 本地模型调用框架
+```powershell
+python .\scripts\build_processed_sample.py scenario_001
+```
 
-当前项目按 OpenAI-compatible API 方式调用模型。推荐部署方式是：云端 GPU 机器运行 Qwen3-8B，本地项目只保存数据、prompt 和调用脚本。当前云端服务可以由 vLLM 或 transformers + FastAPI 提供，只要接口兼容 `/v1/chat/completions` 即可。
+默认读取：
 
-### 配置文件的作用
+```text
+prompts/generate_red_plan_prompt.md
+data/raw/scenario_001/input.md
+data/raw/scenario_001/red_plan_label.md
+```
 
-配置文件用于保存模型服务信息，例如：
+默认输出：
 
-- 模型服务地址
-- 模型名称
-- API key
-- 输出长度和温度等生成参数
+```text
+data/processed/scenario_001.json
+```
 
-这样做的好处是：换云服务器、换模型或调整生成参数时，不需要改脚本代码。
+## 调用模型生成 baseline
 
-真实配置文件建议命名为：
+当前项目按 OpenAI-compatible API 方式调用云端模型。真实配置文件为：
 
 ```text
 config/model_api.json
 ```
 
-这个文件已被 `.gitignore` 忽略，避免把私有地址或 API key 提交进仓库。
-
-第一次使用时，可以参考：
+该文件被 `.gitignore` 忽略，避免提交私有服务地址或 API key。可参考：
 
 ```text
 config/model_api.example.json
 ```
 
-### 生成第一条红方方案
-
-在云端 vLLM 服务启动后，先创建 `config/model_api.json`，内容类似：
-
-```json
-{
-  "base_url": "http://your-cloud-host:8000/v1",
-  "api_key": "EMPTY",
-  "model": "Qwen/Qwen3-8B",
-  "temperature": 0.2,
-  "max_tokens": 4096
-}
-```
-
-然后运行：
+生成当前默认样本的 baseline：
 
 ```powershell
 python .\scripts\generate_red_plan.py
 ```
 
-默认会读取：
+默认读取：
 
 ```text
 prompts/generate_red_plan_prompt.md
-examples/scenario_001_input.md
+data/raw/scenario_001/input.md
 ```
 
-并将模型输出保存到：
+默认输出：
 
 ```text
-data/raw/scenario_001_red_plan_model.md
+data/raw/scenario_001/red_plan_model.md
 ```
 
-如果只是想检查脚本拼接的输入，不调用模型，可以运行：
+只检查输入拼接、不调用模型：
 
 ```powershell
-python .\scripts\generate_red_plan.py --config .\config\model_api.example.json --dry-run
+python .\scripts\generate_red_plan.py --dry-run
 ```
