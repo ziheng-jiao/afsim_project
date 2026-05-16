@@ -1,7 +1,7 @@
-"""Generate a red-side plan from a blue situation card.
+"""Generate a red-side plan from a scenario input card.
 
-This script calls an OpenAI-compatible chat completions API, such as vLLM's
-OpenAI server, and saves the model response as a markdown file.
+This script calls an OpenAI-compatible chat completions API and saves the
+model response as a markdown file.
 """
 
 from __future__ import annotations
@@ -17,8 +17,8 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONFIG = PROJECT_ROOT / "config" / "model_api.json"
-DEFAULT_PROMPT = PROJECT_ROOT / "prompts" / "blue_to_red_plan_prompt.md"
-DEFAULT_BLUE_CARD = PROJECT_ROOT / "examples" / "scenario_001_blue_situation.md"
+DEFAULT_PROMPT = PROJECT_ROOT / "prompts" / "generate_red_plan_prompt.md"
+DEFAULT_INPUT_CARD = PROJECT_ROOT / "examples" / "scenario_001_input.md"
 DEFAULT_OUTPUT = PROJECT_ROOT / "data" / "raw" / "scenario_001_red_plan_model.md"
 
 
@@ -40,11 +40,11 @@ def load_config(path: Path) -> dict:
     return config
 
 
-def build_messages(system_prompt: str, blue_card: str) -> list[dict[str, str]]:
+def build_messages(system_prompt: str, input_card: str) -> list[dict[str, str]]:
     user_content = (
-        "请根据下面的蓝方态势卡生成红方方案。\n\n"
-        "【蓝方态势卡】\n\n"
-        f"{blue_card}"
+        "请根据下面的场景输入卡生成红方方案。\n\n"
+        "【场景输入卡】\n\n"
+        f"{input_card}"
     )
     return [
         {"role": "system", "content": system_prompt},
@@ -85,23 +85,23 @@ def chat_completion(config: dict, messages: list[dict[str, str]]) -> str:
         raise RuntimeError(f"Unexpected API response shape: {response_body}") from exc
 
 
-def write_output(path: Path, content: str, prompt_path: Path, blue_card_path: Path, model: str) -> None:
+def write_output(path: Path, content: str, prompt_path: Path, input_card_path: Path, model: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     wrapped = (
         f"<!-- generated_by: scripts/generate_red_plan.py -->\n"
         f"<!-- model: {model} -->\n"
         f"<!-- prompt: {prompt_path.relative_to(PROJECT_ROOT)} -->\n"
-        f"<!-- blue_card: {blue_card_path.relative_to(PROJECT_ROOT)} -->\n\n"
+        f"<!-- input_card: {input_card_path.relative_to(PROJECT_ROOT)} -->\n\n"
         f"{content}\n"
     )
     path.write_text(wrapped, encoding="utf-8")
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="Generate a red-side plan from a blue situation card.")
+    parser = argparse.ArgumentParser(description="Generate a red-side plan from a scenario input card.")
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG, help="Path to model API config JSON.")
     parser.add_argument("--prompt", type=Path, default=DEFAULT_PROMPT, help="Path to prompt markdown.")
-    parser.add_argument("--blue-card", type=Path, default=DEFAULT_BLUE_CARD, help="Path to blue situation card.")
+    parser.add_argument("--input-card", type=Path, default=DEFAULT_INPUT_CARD, help="Path to scenario input card.")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="Path to save model output.")
     parser.add_argument(
         "--dry-run",
@@ -116,14 +116,14 @@ def main() -> int:
 
     config = load_config(args.config)
     system_prompt = read_text(args.prompt)
-    blue_card = read_text(args.blue_card)
-    messages = build_messages(system_prompt, blue_card)
+    input_card = read_text(args.input_card)
+    messages = build_messages(system_prompt, input_card)
 
     if args.dry_run:
         preview = {
             "model": config["model"],
             "prompt": str(args.prompt),
-            "blue_card": str(args.blue_card),
+            "input_card": str(args.input_card),
             "output": str(args.output),
             "messages": messages,
         }
@@ -131,7 +131,7 @@ def main() -> int:
         return 0
 
     content = chat_completion(config, messages)
-    write_output(args.output, content, args.prompt, args.blue_card, config["model"])
+    write_output(args.output, content, args.prompt, args.input_card, config["model"])
     print(f"Saved model output to: {args.output}")
     return 0
 
@@ -142,4 +142,3 @@ if __name__ == "__main__":
     except Exception as exc:
         print(f"Error: {exc}", file=sys.stderr)
         raise SystemExit(1)
-

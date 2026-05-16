@@ -1,0 +1,52 @@
+{
+  "schema_version": "0.1",
+  "scenario": {
+    "id": "",
+    "name": "",
+    "type": "",
+    "simulation_goal": ""
+  },
+  "blue_targets": [
+    {
+      "id": "",
+      "type": "",
+      "side": "blue",
+      "position": "",
+      "mobile": false,
+      "description": ""
+    }
+  ],
+  "red_assets": [
+    {
+      "id": "",
+      "type": "",
+      "side": "red",
+      "initial_position": "",
+      "carried_weapons": [],
+      "description": ""
+    }
+  ],
+  "red_weapons": [
+    {
+      "name": "",
+      "count": 0,
+      "guidance": "",
+      "launch_method": "",
+      "valid_targets": [],
+      "description": ""
+    }
+  ],
+  "red_known_information_and_constraints": {
+    "target_position_known": true,
+    "extra_detection_required": false,
+    "launch_time_constraint": "",
+    "resource_constraint": "",
+    "other_constraints": []
+  },
+  "mission_objectives": {
+    "primary": "",
+    "success_criteria": "",
+    "scoring_focus": []
+  },
+  "summary_for_model": ""
+}

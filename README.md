@@ -4,8 +4,8 @@
 
 当前阶段的目标不是直接训练模型，而是先跑通一个最小闭环：
 
-1. 人工整理蓝方防御态势。
-2. 让模型根据蓝方态势生成红方攻击方案。
+1. 人工整理场景输入，包括蓝方目标、红方资源、红方已知信息和任务目标。
+2. 让模型根据场景输入生成红方攻击方案。
 3. 人工把红方方案实现为 AFSIM 脚本。
 4. 运行仿真并记录结果。
 5. 根据仿真结果评分和复盘。
@@ -17,20 +17,19 @@
 .
 ├── README.md
 ├── docs/
-│   ├── blue_situation_template.md
+│   ├── scenario_input_template.md
 │   ├── red_plan_output_template.md
 │   └── scoring_template.md
 ├── examples/
-│   ├── scenario_001_blue_situation.md
-│   └── scenario_001_red_plan.md
+│   └── scenario_001_input.md
 ├── prompts/
-│   └── blue_to_red_plan_prompt.md
+│   └── generate_red_plan_prompt.md
 ├── config/
 │   └── model_api.example.json
 ├── scripts/
 │   └── generate_red_plan.py
 ├── schemas/
-│   ├── blue_situation_v0.1.json
+│   ├── scenario_input_v0.1.json
 │   └── red_plan_v0.1.json
 └── data/
     ├── README.md
@@ -43,7 +42,7 @@
 第一阶段建议每个场景都按下面方式保存：
 
 ```text
-蓝方态势卡 -> 红方方案 -> AFSIM执行脚本 -> 仿真结果 -> 评分复盘
+场景输入卡 -> 红方方案 -> AFSIM执行脚本 -> 仿真结果 -> 评分复盘
 ```
 
 其中 AFSIM 脚本可以先不纳入自动生成流程，短期由人工实现。项目重点是先把每次推演过程记录下来，形成可复用的数据。
@@ -51,13 +50,14 @@
 ## 文件命名建议
 
 ```text
-scenario_001_blue_situation.md
-scenario_001_red_plan.md
-scenario_001_sim_result.md
+scenario_001_input.md
+scenario_001_red_plan_model.md
+scenario_001_red_plan_label.md
+scenario_001_afsim_result.md
 scenario_001_review.md
 ```
 
-如果后续一个蓝方态势对应多个红方方案，可以使用：
+如果后续一个场景输入对应多个红方方案，可以使用：
 
 ```text
 scenario_001_plan_a.md
@@ -71,7 +71,7 @@ scenario_001_plan_c.md
 
 每个样本至少包含：
 
-- 蓝方态势描述
+- 场景输入描述
 - 红方可用资源和约束
 - 模型输出的红方方案
 - 人工实现后的仿真结果
@@ -80,7 +80,7 @@ scenario_001_plan_c.md
 
 ## 本地模型调用框架
 
-当前项目按 OpenAI-compatible API 方式调用模型。推荐部署方式是：云端 GPU 机器运行 Qwen3-8B + vLLM，本地项目只保存数据、prompt 和调用脚本。
+当前项目按 OpenAI-compatible API 方式调用模型。推荐部署方式是：云端 GPU 机器运行 Qwen3-8B，本地项目只保存数据、prompt 和调用脚本。当前云端服务可以由 vLLM 或 transformers + FastAPI 提供，只要接口兼容 `/v1/chat/completions` 即可。
 
 ### 配置文件的作用
 
@@ -130,8 +130,8 @@ python .\scripts\generate_red_plan.py
 默认会读取：
 
 ```text
-prompts/blue_to_red_plan_prompt.md
-examples/scenario_001_blue_situation.md
+prompts/generate_red_plan_prompt.md
+examples/scenario_001_input.md
 ```
 
 并将模型输出保存到：
