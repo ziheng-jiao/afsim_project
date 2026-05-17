@@ -4,8 +4,6 @@
 
 - 方案编号：scenario_001_label
 - 对应场景编号：scenario_001
-- 方案名称：bomber 定时发射 ata 导弹攻击固定 tank
-- 方案目标：摧毁蓝方所有单位
 
 ## 二、攻击行动
 
