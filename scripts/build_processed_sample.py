@@ -1,4 +1,6 @@
 """Build a chat-format SFT sample from a raw scenario folder."""
+# 运行方式： python .\scripts\build_processed_sample.py scenario_001
+#           python .\scripts\build_processed_sample.py scenario_002
 
 from __future__ import annotations
 
